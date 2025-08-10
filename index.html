@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#1976d2">
+<title>Oddech 4-7-8-0</title>
+<link rel="manifest" href="manifest.json" />
+<style>
+  :root { --size: 220px; }
+  html,body{
+    margin:0; height:100%; background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%); 
+    color:#fff; font-family:system-ui, Arial, sans-serif;
+  }
+  .wrap{
+    height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;
+    padding: 20px; box-sizing: border-box;
+  }
+  h1{ 
+    margin:0; font-size:28px; font-weight:700; color:#e3f2fd; 
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    margin-bottom: 10px;
+  }
+  .stage{ position:relative; width:var(--size); height:calc(var(--size) + 80px); }
+  #circle{
+    position:absolute; left:50%; top:80px; transform:translateX(-50%) scale(0);
+    width:var(--size); height:var(--size); border-radius:50%;
+    background: radial-gradient(circle at 35% 35%, #64b5f6, #1976d2 70%);
+    transition: transform 300ms ease-in-out;
+    will-change: transform;
+    box-shadow: 0 0 30px rgba(100, 181, 246, 0.4);
+  }
+  #label{
+    position:absolute; left:50%; top:0; transform:translateX(-50%);
+    text-align:center;
+  }
+  #phase{ 
+    font-size:26px; font-weight:800; letter-spacing:0.5px; 
+    color: #81c784;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+  #time{ 
+    font-size:20px; opacity:.9; 
+    color: #b3e5fc;
+    margin-top: 4px;
+  }
+  .controls{ display:flex; gap:12px; flex-wrap: wrap; justify-content: center; }
+  button{
+    padding:12px 20px; border:none; border-radius:16px; font-size:16px; font-weight:700;
+    background: linear-gradient(135deg, #42a5f5, #1976d2);
+    color:#fff; cursor:pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(66, 165, 245, 0.3);
+    min-width: 120px;
+  }
+  button:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(66, 165, 245, 0.4);
+  }
+  button:active{
+    transform: translateY(0);
+  }
+  button.outline{ 
+    background: transparent; 
+    color:#81c784; 
+    border:2px solid #81c784; 
+    box-shadow: 0 4px 12px rgba(129, 199, 132, 0.2);
+  }
+  button.outline:hover{
+    background: rgba(129, 199, 132, 0.1);
+    box-shadow: 0 6px 16px rgba(129, 199, 132, 0.3);
+  }
+  .settings{
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .setting-group{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .setting-label{
+    font-size: 14px;
+    color: #b3e5fc;
+    font-weight: 600;
+  }
+  .setting-controls{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .setting-btn{
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: #37474f;
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    min-width: auto;
+    padding: 0;
+  }
+  .setting-btn:hover{
+    background: #455a64;
+    transform: scale(1.1);
+  }
+  .setting-value{
+    font-size: 18px;
+    font-weight: bold;
+    color: #fff;
+    min-width: 25px;
+    text-align: center;
+  }
+  .progress-bar{
+    width: 100%;
+    max-width: 300px;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    margin: 15px 0;
+    overflow: hidden;
+  }
+  .progress-fill{
+    height: 100%;
+    background: linear-gradient(90deg, #4caf50, #81c784);
+    border-radius: 3px;
+    width: 0%;
+    transition: width 1s linear;
+  }
+  @media (max-width: 480px) {
+    :root { --size: 180px; }
+    h1 { font-size: 24px; }
+    #phase { font-size: 22px; }
+    #time { font-size: 18px; }
+    button { padding: 10px 16px; font-size: 14px; min-width: 100px; }
+    .settings { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Oddech 4–7–8–0</h1>
+
+    <div class="stage">
+      <div id="label">
+        <div id="phase">Gotowy?</div>
+        <div id="time">Naciśnij Start</div>
+      </div>
+      <div id="circle"></div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="controls">
+      <button id="startBtn">Rozpocznij</button>
+      <button id="resetBtn" class="outline">Reset</button>
+    </div>
+
+    <div class="settings">
+      <div class="setting-group">
+        <div class="setting-label">Wdech</div>
+        <div class="setting-controls">
+          <button class="setting-btn" id="inhaleDown">−</button>
+          <div class="setting-value" id="inhaleValue">4</div>
+          <button class="setting-btn" id="inhaleUp">+</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label">Zatrzymaj</div>
+        <div class="setting-controls">
+          <button class="setting-btn" id="holdDown">−</button>
+          <div class="setting-value" id="holdValue">7</div>
+          <button class="setting-btn" id="holdUp">+</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label">Wydech</div>
+        <div class="setting-controls">
+          <button class="setting-btn" id="exhaleDown">−</button>
+          <div class="setting-value" id="exhaleValue">8</div>
+          <button class="setting-btn" id="exhaleUp">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ====== USTAWIENIA ======
+  let inhaleSec = 4;         // wdech
+  let holdSec   = 7;         // zatrzymaj
+  let exhaleSec = 8;         // wydech
+
+  // ====== ELEMENTY ======
+  const circle   = document.getElementById("circle");
+  const phaseEl  = document.getElementById("phase");
+  const timeEl   = document.getElementById("time");
+  const startBtn = document.getElementById("startBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const progressFill = document.getElementById("progressFill");
+
+  // Setting elements
+  const inhaleValue = document.getElementById("inhaleValue");
+  const holdValue = document.getElementById("holdValue");
+  const exhaleValue = document.getElementById("exhaleValue");
+
+  // ====== POMOCNICZE ======
+  let running = false;
+  let currentCycle = 0;
+  let totalCycles = 0;
+
+  function vibrate(ms){ if (navigator.vibrate) navigator.vibrate(ms); }
+
+  function setScaleProgress(progress){          // progress 0..1
+    const p = Math.max(0, Math.min(1, progress));
+    circle.style.transform = `translateX(-50%) scale(${p})`;
+  }
+
+  function setLabel(name, secText){
+    phaseEl.textContent = name;
+    timeEl.textContent  = secText;
+  }
+
+  function updateProgress(current, total) {
+    const percentage = total > 0 ? (current / total) * 100 : 0;
+    progressFill.style.width = `${percentage}%`;
+  }
+
+  function updateSettingDisplay() {
+    inhaleValue.textContent = inhaleSec;
+    holdValue.textContent = holdSec;
+    exhaleValue.textContent = exhaleSec;
+  }
+
+  function saveSettings(){
+    localStorage.setItem('oddech', JSON.stringify({inhaleSec, holdSec, exhaleSec}));
+  }
+
+  function loadSettings(){
+    const s = localStorage.getItem('oddech');
+    if (!s) return;
+    try {
+      const o = JSON.parse(s);
+      inhaleSec = o.inhaleSec ?? inhaleSec;
+      holdSec   = o.holdSec   ?? holdSec;
+      exhaleSec = o.exhaleSec ?? exhaleSec;
+    } catch {}
+  }
+
+  async function wait1s(){ return new Promise(r => setTimeout(r, 1000)); }
+
+  // ====== USTAWIENIA KONTROLEK ======
+  document.getElementById("inhaleUp").addEventListener("click", () => {
+    if (!running && inhaleSec < 12) {
+      inhaleSec++;
+      updateSettingDisplay();
+      saveSettings();
+    }
+  });
+
+  document.getElementById("inhaleDown").addEventListener("click", () => {
+    if (!running && inhaleSec > 1) {
+      inhaleSec--;
+      updateSettingDisplay();
+      saveSettings();
+    }
+  });
+
+  document.getElementById("holdUp").addEventListener("click", () => {
+    if (!running && holdSec < 15) {
+      holdSec++;
+      updateSettingDisplay();
+      saveSettings();
+    }
+  });
+
+  document.getElementById("holdDown").addEventListener("click", () => {
+    if (!running && holdSec > 1) {
+      holdSec--;
+      updateSettingDisplay();
+      saveSettings();
+    }
+  });
+
+  document.getElementById("exhaleUp").addEventListener("click", () => {
+    if (!running && exhaleSec < 15) {
+      exhaleSec++;
+      updateSettingDisplay();
+      saveSettings();
+    }
+  });
+
+  document.getElementById("exhaleDown").addEventListener("click", () => {
+    if (!running && exhaleSec > 1) {
+      exhaleSec--;
+      updateSettingDisplay();
+      saveSettings();
+    }
+  });
+
+  // ====== PĘTLA ODDYCHANIA ======
+  startBtn.addEventListener("click", async () => {
+    running = !running;
+    startBtn.textContent = running ? "Stop" : "Rozpocznij";
+    
+    if (!running) {
+      setLabel("Zatrzymano", "Naciśnij Start");
+      setScaleProgress(0);
+      updateProgress(0, 0);
+      return;
+    }
+
+    currentCycle = 0;
+    while (running) {
+      currentCycle++;
+      totalCycles = inhaleSec + holdSec + exhaleSec + 1; // +1s przerwy
+      let stepCount = 0;
+
+      // INHALE: 0 -> inhaleSec
+      vibrate(50);
+      for (let t = 0; t <= inhaleSec && running; t++) {
+        setLabel("Wdech", `${t} s`);
+        setScaleProgress(t / inhaleSec);
+        updateProgress(++stepCount, totalCycles);
+        if (t < inhaleSec) await wait1s();
+      }
+      if (!running) break;
+
+      // HOLD: utrzymuj skalę z końca wdechu przez holdSec
+      vibrate(50);
+      for (let t = holdSec; t > 0 && running; t--) {
+        setLabel("Zatrzymaj", `${t} s`);
+        setScaleProgress(1);
+        updateProgress(++stepCount, totalCycles);
+        await wait1s();
+      }
+      if (!running) break;
+
+      // EXHALE: exhaleSec -> 0
+      vibrate(50);
+      for (let t = exhaleSec; t >= 0 && running; t--) {
+        setLabel("Wydech", `${t} s`);
+        setScaleProgress(t / exhaleSec);
+        updateProgress(++stepCount, totalCycles);
+        if (t > 0) await wait1s();
+      }
+      
+      // Krótka przerwa między cyklami
+      if (running) {
+        setLabel("Przerwa", "1 s");
+        setScaleProgress(0);
+        updateProgress(++stepCount, totalCycles);
+        await wait1s();
+      }
+    }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    inhaleSec = 4; holdSec = 7; exhaleSec = 8;
+    running = false;
+    startBtn.textContent = "Rozpocznij";
+    setLabel("Gotowy?", "Naciśnij Start");
+    setScaleProgress(0);
+    updateProgress(0, 0);
+    updateSettingDisplay();
+    saveSettings();
+    progressFill.style.width = '0%';
+  });
+
+  // Initialize display
+  loadSettings();
+  updateSettingDisplay();
+</script>
+</body>
+</html>
